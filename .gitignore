@@ -216,3 +216,6 @@ ghl_mcp_agent/.env
 
 # runtime logs (receipts, etc.)
 logs/
+
+# generated reports
+reports/

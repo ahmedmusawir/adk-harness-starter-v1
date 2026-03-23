@@ -11,7 +11,10 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
+from io import StringIO
 from pathlib import Path
+
+REPORTS_DIR = "reports/usage_reports"
 
 RECEIPT_DIR = "logs/receipts"
 
@@ -91,26 +94,39 @@ def main():
         agents[name]["output_tokens"] += r.get("output_tokens", 0)
         agents[name]["cost"] += r.get("total_cost_usd", 0.0)
 
-    # Print the table.
+    # Build the table into a buffer (print to terminal + save to file).
     sep = "-" * _SEP_WIDTH
-    print(f"\n=== DAILY USAGE REPORT: {target_date} ===\n")
-    print(_header())
-    print(sep)
+    buf = StringIO()
+    buf.write(f"\n=== DAILY USAGE REPORT: {target_date} ===\n\n")
+    buf.write(_header() + "\n")
+    buf.write(sep + "\n")
 
     total_runs = total_in = total_out = 0
     total_cost = 0.0
 
     for name in sorted(agents):
         d = agents[name]
-        print(_row(name, d["runs"], d["input_tokens"], d["output_tokens"], d["cost"]))
+        buf.write(_row(name, d["runs"], d["input_tokens"], d["output_tokens"], d["cost"]) + "\n")
         total_runs += d["runs"]
         total_in += d["input_tokens"]
         total_out += d["output_tokens"]
         total_cost += d["cost"]
 
-    print(sep)
-    print(_row("TOTAL", total_runs, total_in, total_out, total_cost))
-    print()
+    buf.write(sep + "\n")
+    buf.write(_row("TOTAL", total_runs, total_in, total_out, total_cost) + "\n")
+
+    output = buf.getvalue()
+
+    # Print to terminal.
+    print(output)
+
+    # Save to reports/usage_reports/usage_report_YYYY-MM-DD_HH-MM-SS.txt
+    reports_path = Path(REPORTS_DIR)
+    reports_path.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    report_file = reports_path / f"usage_report_{timestamp}.txt"
+    report_file.write_text(output, encoding="utf-8")
+    print(f"Report saved → {report_file}")
 
 
 if __name__ == "__main__":
