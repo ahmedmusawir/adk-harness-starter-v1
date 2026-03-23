@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-03-23 — [CC] Claude Code — SK-6 Eval Runner + usage report file output
+
+- **Created:** `evals/eval_cases.json` — 5 deterministic test cases for product_agent_rico_1
+- **Created:** `scripts/run_evals.py` — async CLI eval runner through ADK harness; substring grading; saves `evals/reports/eval_YYYY-MM-DD_HHMMSS.txt`
+- **Created:** `tests/test_eval_runner.py` — 10 unit tests, all mocked, 52/52 total green
+- **Updated:** `scripts/usage_report.py` — now saves report to `reports/usage_reports/` on every run
+- **Updated:** `README.md` — added eval runner and usage report sections
+- **Updated:** `.gitignore` — added `reports/` and `evals/reports/`
+- **Reason:** SK-6 completes the Starter Kit V1 plumbing. Kit is now locked.
+
+---
+
 ## 2026-03-04 — [CC] Claude Code — Receipt callbacks wired to all agents
 
 - **Updated:** `jarvis_agent/agent.py` — added `before_model_callback` + `after_model_callback`. No other changes.
